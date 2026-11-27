@@ -1,0 +1,92 @@
+{
+  "generated_at_taipei": "2026-11-27",
+  "center": [
+    120.639525,
+    24.23042
+  ],
+  "bounds": [
+    120.59632,
+    24.20157,
+    120.68273,
+    24.25927
+  ],
+  "jurisdiction_proxy": "臺中市大雅區行政區界（OSM relation 2960313）；實際分隊責任區可能不同",
+  "villages": 15,
+  "village_names": [
+    "三和里",
+    "上楓里",
+    "上雅里",
+    "二和里",
+    "六寶里",
+    "員林里",
+    "四德里",
+    "大楓里",
+    "大雅里",
+    "忠義里",
+    "文雅里",
+    "橫山里",
+    "秀山里",
+    "西寶里",
+    "雅楓里"
+  ],
+  "height_total": 13,
+  "height_extrusions": 13,
+  "height_with_value": 13,
+  "daya_gov_width_rows": 4392,
+  "roads_merged_features": 1408,
+  "roads_skipped": 3,
+  "roads_row_counts_by_class": {
+    "lt4": 456,
+    "4to6": 2105,
+    "6to8": 636,
+    "gte8": 1192
+  },
+  "roads_feature_counts_by_class": {
+    "lt4": 137,
+    "4to6": 636,
+    "6to8": 228,
+    "gte8": 407
+  },
+  "hydrants": 780,
+  "water_sources": 110,
+  "width_unknown_candidates": 1179,
+  "vehicle_height_defaults_m": {
+    "救護車": 2.6,
+    "水箱車": 3.3,
+    "雲梯車": 3.8,
+    "note": "可在畫面中修改。2D 版預設曾為 2.8／3.5／3.9 公尺。"
+  },
+  "sources_used": [
+    {
+      "name": "交通部公路局「省道車輛高度限制圖資」",
+      "url": "https://data.gov.tw/dataset/146233",
+      "records_in_daya": 4
+    },
+    {
+      "name": "臺中市政府「臺中市道路寬度」",
+      "url": "https://data.gov.tw/dataset/83822",
+      "daya_segments_total": 4392,
+      "lt5_merged_features": 355
+    },
+    {
+      "name": "OpenStreetMap",
+      "url": "https://www.openstreetmap.org/relation/2960313"
+    }
+  ],
+  "sources_checked_no_usable_daya_height": [
+    {
+      "name": "臺中市政府建設局「臺中市橋樑基本資訊」",
+      "url": "https://data.gov.tw/dataset/83933",
+      "note": "大雅區有 105 座橋梁紀錄，欄位含名稱、位置、長度、結構，沒有淨空／限高。未繪入限高層。"
+    },
+    {
+      "name": "交通部高速公路局「轄管橋梁設置限高門架情形」PDF（2023-07-03）",
+      "url": "https://www.freeway.gov.tw/Publish.aspx?cnid=3644",
+      "note": "全文無大雅區或大雅路名紀錄。臺中市列到的門架在國道1號約 176K 以後（環中路、王福街、五權西路、烏溪等），不在本圖區界內，未繪入。"
+    },
+    {
+      "name": "台鐵／高鐵地下道或橋下淨空開放資料",
+      "note": "未找到涵蓋大雅、且含座標與限高數值、可直接入圖的資料集。"
+    }
+  ]
+}

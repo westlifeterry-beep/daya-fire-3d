@@ -1,0 +1,11 @@
+{
+  "name": "daya-fire-3d",
+  "private": true,
+  "description": "大雅分隊 3D 限高與路寬地圖試作",
+  "scripts": {
+    "preview": "node test/preview.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.65.1"
+  }
+}
