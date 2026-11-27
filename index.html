@@ -5,9 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
   <meta name="theme-color" content="#0b1220">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="大雅3D">
+  <meta name="application-name" content="大雅3D">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>大雅分隊｜3D 限高與路寬地圖</title>
+  <link rel="manifest" href="manifest.json">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png" sizes="180x180">
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -68,6 +74,11 @@
       </aside>
       <aside id="infoPanel" class="panel" aria-label="說明">
         <h2>使用說明與資料缺口</h2>
+        <h3>加到手機主畫面</h3>
+        <ul>
+          <li><strong>iPhone：</strong>用 Safari 打開此頁，點底列的分享按鈕（方框加向上箭頭），再選「加入主畫面」。</li>
+          <li><strong>安卓：</strong>用 Chrome 打開此頁，點畫面提示的「加到主畫面」，或點右上角選單裡的「安裝應用程式」／「加到主畫面」。</li>
+        </ul>
         <h3>怎麼看</h3>
         <ul>
           <li>預設為 3D 傾斜視角，可雙指俯仰、旋轉。按「3D／2D」可切換成平面。</li>
@@ -106,6 +117,11 @@
       <div class="locate-chip" id="locateChip">
         <button type="button" id="btnRecenter">置中</button>
         <button type="button" id="btnStopLocate">停止跟隨</button>
+      </div>
+      <div class="install-bar" id="installBar" hidden>
+        <div class="install-text" id="installText"></div>
+        <button type="button" class="install-action" id="btnInstall">加到主畫面</button>
+        <button type="button" class="install-close" id="btnInstallClose" aria-label="關閉">×</button>
       </div>
     </div>
   </div>

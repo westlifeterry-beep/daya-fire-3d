@@ -680,6 +680,81 @@
     });
   }
 
+
+  function isStandalone() {
+    return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+      window.navigator.standalone === true;
+  }
+
+  function isIos() {
+    var ua = navigator.userAgent || "";
+    return /iPhone|iPad|iPod/i.test(ua) && !/Windows/.test(ua);
+  }
+
+  function setupInstallPrompt() {
+    var bar = $("installBar");
+    var text = $("installText");
+    var btn = $("btnInstall");
+    var close = $("btnInstallClose");
+    if (!bar) return;
+    if (isStandalone()) {
+      bar.hidden = true;
+      return;
+    }
+    try {
+      if (sessionStorage.getItem("daya-3d-install-dismissed") === "1") {
+        bar.hidden = true;
+        return;
+      }
+    } catch (e) {}
+
+    var deferred = null;
+    function showAndroid() {
+      text.textContent = "把地圖加到主畫面，之後可像 App 一樣打開。";
+      btn.hidden = false;
+      bar.hidden = false;
+    }
+    function showIos() {
+      text.textContent = "iPhone：用 Safari 打開，點底列「分享」，再選「加入主畫面」。";
+      btn.hidden = true;
+      bar.hidden = false;
+    }
+
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault();
+      deferred = e;
+      showAndroid();
+    });
+    window.addEventListener("appinstalled", function () {
+      bar.hidden = true;
+      deferred = null;
+    });
+    btn.addEventListener("click", function () {
+      if (!deferred) return;
+      deferred.prompt();
+      deferred.userChoice.finally(function () {
+        deferred = null;
+        bar.hidden = true;
+      });
+    });
+    close.addEventListener("click", function () {
+      bar.hidden = true;
+      try { sessionStorage.setItem("daya-3d-install-dismissed", "1"); } catch (e) {}
+    });
+
+    if (isIos()) showIos();
+  }
+
+  function registerServiceWorker() {
+    if (!("serviceWorker" in navigator)) return;
+    navigator.serviceWorker.register("sw.js").then(function (reg) {
+      window.__DAYA_SW_READY = true;
+      window.__DAYA_SW_SCOPE = reg.scope;
+    }).catch(function (err) {
+      window.__DAYA_SW_ERROR = String(err && err.message ? err.message : err);
+    });
+  }
+
   function bindUI() {
     renderPresets();
     renderLayerToggles();
@@ -715,6 +790,8 @@
   if (window.visualViewport) window.visualViewport.addEventListener("resize", fitApp);
   detectInApp();
   bindUI();
+  setupInstallPrompt();
+  registerServiceWorker();
 
   // Try vector style first; fall back if the style document itself fails to load.
   fetch(STYLE_URL, { mode: "cors" }).then(function (res) {

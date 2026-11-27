@@ -156,3 +156,31 @@ header .sub { font-size: 11px; color: #94a3b8; margin-top: 1px; }
   header .sub { display: none; }
   .icon-btn { min-width: 40px; min-height: 40px; padding: 0 6px; font-size: 12px; }
 }
+
+.install-bar {
+  position: absolute;
+  left: calc(8px + var(--safe-l));
+  right: calc(56px + var(--safe-r));
+  bottom: calc(8px + var(--safe-b));
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(15, 23, 42, .96);
+  color: #f8fafc;
+  border-radius: 14px;
+  padding: 10px 10px 10px 12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.35);
+}
+.install-bar[hidden] { display: none !important; }
+.install-text { flex: 1; font-size: 13px; line-height: 1.4; min-width: 0; }
+.install-action {
+  appearance: none; border: 0; background: #0e7490; color: #fff;
+  border-radius: 999px; padding: 8px 12px; font-size: 13px; font-weight: 700;
+  min-height: 36px; cursor: pointer; white-space: nowrap; flex: 0 0 auto;
+}
+.install-close {
+  appearance: none; border: 0; background: transparent; color: #cbd5e1;
+  width: 36px; height: 36px; font-size: 22px; line-height: 1; cursor: pointer;
+  flex: 0 0 36px;
+}
