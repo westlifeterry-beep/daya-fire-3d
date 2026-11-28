@@ -13,7 +13,10 @@
       "test/**",
       "preview.png",
       "README.md",
-      "docs/**"
+      "docs/**",
+      "proto/**",
+      "research/**",
+      "preview-*.png"
     ],
     "headers": [
       {

@@ -3,3 +3,15 @@ node_modules/
 .venv/
 *.pyc
 __pycache__/
+.firebase/
+research/*.parquet
+research/*.geojson
+research/*.json
+research/*.xml
+research/*.state
+research/nlsc/*.pmtiles
+data/*.pmtiles
+data/nlsc-daya-*.pmtiles
+preview-*.png
+proto/
+research/nlsc/*.geojson

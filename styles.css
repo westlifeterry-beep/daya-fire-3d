@@ -184,3 +184,13 @@ header .sub { font-size: 11px; color: #94a3b8; margin-top: 1px; }
   width: 36px; height: 36px; font-size: 22px; line-height: 1; cursor: pointer;
   flex: 0 0 36px;
 }
+
+.data-note {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #475569;
+  background: #f8fafc;
+  border-radius: 8px;
+  padding: 8px 10px;
+}

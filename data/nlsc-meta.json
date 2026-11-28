@@ -1,0 +1,17 @@
+{
+  "source": "內政部國土測繪中心 3D 建物模型",
+  "via": "yhzkiki/taiwan-nlsc-buildings",
+  "source_url": "https://huggingface.co/datasets/yhzkiki/taiwan-nlsc-buildings",
+  "official_url": "https://i3s.nlsc.gov.tw/i3s/Service",
+  "harvested": "2026-10",
+  "createdAt": "2026-10-27",
+  "slim_path": "slim/2026-11-15",
+  "updated_at_taipei": "2026-11-28",
+  "count": 47358,
+  "count_with_height": 47358,
+  "count_ge_24m": 162,
+  "count_ge_21m": 309,
+  "count_fl_ge_7": 224,
+  "max_height_m": 66.11,
+  "license_note": "政府資料開放授權條款第1版之適用尚未向國土測繪中心確認；轉檔作者註明僅限非商用並需標示來源。"
+}

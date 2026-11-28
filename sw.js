@@ -1,5 +1,5 @@
 /* App-shell cache only. Map tiles and third-party basemap assets are never cached. */
-var CACHE = "daya-3d-shell-v1";
+var CACHE = "daya-3d-shell-v2";
 var SHELL = [
   "./",
   "./index.html",

@@ -2,10 +2,11 @@
   "use strict";
 
   var STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
-  var CENTER = [120.6364, 24.2038]; // 中科陸橋限高集中區，方便先看到立體限高
+  var CENTER = [120.6475, 24.2285]; // 大雅市區高層建物集中區
+  var HEIGHT_CENTER = [120.6364, 24.2038]; // 中科陸橋限高集中區
   var DISTRICT_BOUNDS = [[120.59632, 24.20157], [120.68273, 24.25927]];
   var VEH_KEY = "daya-map-3d-vehicle";
-  var MODE_3D = { pitch: 62, bearing: 28, zoom: 16.2 };
+  var MODE_3D = { pitch: 60, bearing: 20, zoom: 16.3 };
   var MODE_2D = { pitch: 0, bearing: 0 };
 
   var VEHICLES = [
@@ -38,12 +39,15 @@
   var LAYERS = [
     { id: "roads", label: "路寬分色", checked: true },
     { id: "height", label: "限高立體標示", checked: true },
-    { id: "hydrants", label: "消防栓", checked: true },
+    { id: "hydrants", label: "消防栓", checked: false },
     { id: "water", label: "其他水源", checked: true },
-    { id: "buildings", label: "立體建築", checked: true },
+    { id: "buildings", label: "立體建築（國土測繪中心，含高度）", checked: true },
+    { id: "highrise", label: "只顯示高層建物（≥24 公尺）", checked: false },
+    { id: "osm", label: "底圖原有建築（OSM，不完整）", checked: false },
     { id: "boundary", label: "區界／里界", checked: true },
     { id: "unknown", label: "寬度未確認（候選窄路）", checked: false }
   ];
+  var HI_M = 24;
 
   var map, popup, is3d = true, geoWatch = null, geoMarker = null, following = false;
   var hydrantIndex = [];
@@ -370,6 +374,7 @@
     map.addLayer({
       id: "hydrants-circle", type: "circle", source: "hydrants",
       minzoom: 13,
+      layout: { visibility: "none" },
       paint: {
         "circle-radius": ["interpolate", ["linear"], ["zoom"], 13, 3.2, 16, 5.5],
         "circle-color": hydrantColor,
@@ -407,6 +412,72 @@
     indexHydrants(data.hydrants);
     applyVehicle();
     bindClicks();
+    addNlscLayers();
+  }
+
+
+  function applyHighriseFilter(on) {
+    ["nlsc-3d-west", "nlsc-3d-east"].forEach(function (id) {
+      if (!map.getLayer(id)) return;
+      map.setFilter(id, on ? [">=", ["to-number", ["get", "h"]], HI_M] : null);
+    });
+  }
+
+  function addNlscLayers() {
+    var colour = ["step", ["to-number", ["get", "h"]], "#cbd5e1", 12, "#60a5fa", HI_M, "#c026d3"];
+    ["west", "east"].forEach(function (part) {
+      var sid = "nlsc-" + part;
+      map.addSource(sid, {
+        type: "vector",
+        url: "pmtiles://" + new URL("data/nlsc-daya-" + part + ".pmtiles", location.href).href,
+        attribution: "建物：內政部國土測繪中心三維建物模型（非官方轉檔，授權待確認）"
+      });
+      map.addLayer({
+        id: "nlsc-3d-" + part,
+        type: "fill-extrusion",
+        source: sid,
+        "source-layer": "building",
+        minzoom: 12,
+        paint: {
+          "fill-extrusion-color": colour,
+          "fill-extrusion-height": ["to-number", ["get", "h"]],
+          "fill-extrusion-base": 0,
+          "fill-extrusion-opacity": 0.86
+        }
+      }, map.getLayer("height-lines") ? "height-lines" : undefined);
+    });
+    ["nlsc-3d-west", "nlsc-3d-east"].forEach(function (id) {
+      map.on("click", id, function (e) {
+        if (!e.features || !e.features[0]) return;
+        var p = e.features[0].properties || {};
+        var hh = Number(p.h);
+        var fl = parseInt(p.fl, 10);
+        var hi = hh >= HI_M;
+        popup.setLngLat(e.lngLat).setHTML(
+          "<h4>建物" + (hi ? "（高層）" : "") + "</h4>" +
+          "<div>高度約 <span class='val'>" + (isFinite(hh) ? hh.toFixed(1) : "？") + " 公尺</span>" +
+          (isFinite(fl) ? "　約 " + fl + " 層" : "") + "</div>" +
+          "<div class='kv'>層數＝高度 ÷ 3.3 公尺的換算值，不是建照登記層數。</div>" +
+          "<div class='src'>來源：內政部國土測繪中心 3D 建物模型（LOD1，yhzkiki/taiwan-nlsc-buildings 轉檔）</div>"
+        ).addTo(map);
+      });
+      map.on("mouseenter", id, function () { map.getCanvas().style.cursor = "pointer"; });
+      map.on("mouseleave", id, function () { map.getCanvas().style.cursor = ""; });
+    });
+  }
+
+  function fillBuildingNote() {
+    loadJSON("data/nlsc-meta.json").then(function (m) {
+      var el = $("buildingNote");
+      if (!el || !m) return;
+      var harvested = m.harvested || m.createdAt || "2026-10";
+      var count = m.count != null ? m.count.toLocaleString("zh-Hant") : "—";
+      var hi = m.count_ge_24m != null ? m.count_ge_24m.toLocaleString("zh-Hant") : "—";
+      el.innerHTML = "立體建築來源：內政部國土測繪中心 3D 建物模型（由 " +
+        "<a href='https://huggingface.co/datasets/yhzkiki/taiwan-nlsc-buildings' target='_blank' rel='noopener'>yhzkiki/taiwan-nlsc-buildings</a> 轉檔，資料擷取 " +
+        harvested.replace("-", " 年 ") + " 月）。大雅區約 " + count + " 棟，其中 ≥24 公尺 " + hi +
+        " 棟。層數為高度÷3.3 的估算，不是建照登記層數。新建高樓可能尚未收入，請以現場為準。";
+    }).catch(function () {});
   }
 
   function indexHydrants(gj) {
@@ -491,27 +562,36 @@
   }
 
   function setGroupVisibility(group, visible) {
+    if (group === "highrise") {
+      applyHighriseFilter(visible);
+      return;
+    }
     var vis = visible ? "visible" : "none";
     var ids = {
       roads: ["roads-line", "roads-narrow"],
       height: ["height-extrusion", "height-anchors", "height-lines", "height-labels"],
       hydrants: ["hydrants-circle"],
       water: ["water-circle"],
-      buildings: ["building-3d", "building"],
+      buildings: ["nlsc-3d-west", "nlsc-3d-east"],
+      osm: ["building-3d", "building"],
       boundary: ["boundary-fill", "boundary-line", "villages-line"],
       unknown: ["unknown-line"]
     }[group] || [];
     ids.forEach(function (id) {
       if (map.getLayer(id)) {
-        if (group === "buildings" && id === "building-3d" && !is3d) {
+        if (group === "osm" && id === "building-3d" && !is3d) {
           map.setLayoutProperty(id, "visibility", "none");
-        } else if (group === "buildings" && id === "building" && is3d && styleIsVector) {
+        } else if (group === "osm" && id === "building" && is3d && styleIsVector) {
           map.setLayoutProperty(id, "visibility", "none");
         } else {
           map.setLayoutProperty(id, "visibility", vis);
         }
       }
     });
+    if (group === "buildings" && visible) {
+      var hi = LAYERS.find(function (l) { return l.id === "highrise"; });
+      applyHighriseFilter(!!(hi && hi.checked));
+    }
   }
 
   function renderLayerToggles() {
@@ -540,7 +620,7 @@
     $("btn3d").setAttribute("aria-pressed", on ? "true" : "false");
     var cam = on ? { pitch: MODE_3D.pitch, bearing: map.getBearing() || MODE_3D.bearing } : MODE_2D;
     map.easeTo({ pitch: cam.pitch, bearing: cam.bearing, duration: 600 });
-    var buildingsOn = LAYERS.find(function (l) { return l.id === "buildings"; }).checked;
+    var buildingsOn = LAYERS.find(function (l) { return l.id === "osm"; }).checked;
     if (map.getLayer("building-3d")) {
       map.setLayoutProperty("building-3d", "visibility", on && buildingsOn ? "visible" : "none");
     }
@@ -608,6 +688,10 @@
 
   function initMap(style, vector) {
     styleIsVector = vector;
+    if (window.pmtiles && !window.__PMT) {
+      window.__PMT = new pmtiles.Protocol();
+      maplibregl.addProtocol("pmtiles", window.__PMT.tile);
+    }
     map = new maplibregl.Map({
       container: "map",
       style: style,
@@ -671,8 +755,10 @@
         });
         applyLayerChecks();
         set3d(true);
+        fillBuildingNote();
         window.__DAYA_MAP_READY = true;
         window.__DAYA_MAP_STATS = stats;
+        window.__MAP = map;
       }).catch(function (err) {
         showBanner("tileNotice", "地圖資料載入失敗：" + esc(err && err.message ? err.message : err), true);
         window.__DAYA_MAP_ERROR = String(err);
@@ -770,7 +856,7 @@
     $("btnRecenter").addEventListener("click", function () { following = true; });
     $("btnStopLocate").addEventListener("click", function () { stopLocate(); });
     $("btnFitHeight").addEventListener("click", function () {
-      map.easeTo({ center: CENTER, zoom: 16.2, pitch: is3d ? 62 : 0, bearing: is3d ? 28 : 0, duration: 800 });
+      map.easeTo({ center: HEIGHT_CENTER, zoom: 16.2, pitch: is3d ? 60 : 0, bearing: is3d ? 28 : 0, duration: 800 });
     });
     $("btnFitAll").addEventListener("click", function () {
       map.fitBounds(DISTRICT_BOUNDS, { padding: 40, pitch: is3d ? 45 : 0, bearing: is3d ? 10 : 0, duration: 800 });
